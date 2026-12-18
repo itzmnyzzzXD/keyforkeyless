@@ -47,7 +47,7 @@ function validDeviceId(value) {
 
 export default {
   async fetch(request, env) {
-    const allowedOrigin = env.ALLOWED_ORIGIN || "https://itzmnyzzxd.github.io";
+    const allowedOrigin = env.ALLOWED_ORIGIN || "https://itzmnyzzzxd.github.io";
     const origin = request.headers.get("Origin");
     const headers = corsHeaders(origin, allowedOrigin);
 
