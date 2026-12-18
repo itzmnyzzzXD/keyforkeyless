@@ -58,4 +58,4 @@ If the executor does not support file storage, the generated installation ID and
 - `GET /api/key?deviceId=<uuid>` — return the current key and UTC expiry for an installation ID.
 - `POST /api/verify` with `{"deviceId":"<uuid>","key":"<key>" }` — validate the current key.
 
-The Worker allows browser requests from `https://itzmnyzzxd.github.io`. Executor HTTP requests without an Origin header are also supported.
+The Worker allows browser requests from `https://itzmnyzzzxd.github.io`. Executor HTTP requests without an Origin header are also supported.
