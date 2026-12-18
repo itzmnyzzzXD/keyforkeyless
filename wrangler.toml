@@ -1,0 +1,6 @@
+name = "keyforkeyless-api"
+main = "worker.js"
+compatibility_date = "2026-12-18"
+
+[vars]
+ALLOWED_ORIGIN = "https://itzmnyzzxd.github.io"
