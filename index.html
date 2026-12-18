@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="Get your daily Keyless Hub access key.">
+  <title>Keyless Hub — Daily Key</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px;
+      color: #f3f5fa; background: radial-gradient(ellipse at 18% 12%, #19233c 0, transparent 38%),
+      radial-gradient(ellipse at 90% 85%, #172b2c 0, transparent 34%), #090b10;
+    }
+    .shell { width: min(100%, 470px); }
+    .brand { display: flex; align-items: center; gap: 12px; margin: 0 0 18px 4px; }
+    .mark { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid #303b50; border-radius: 13px; background: linear-gradient(145deg,#202a40,#111722); color: #b8c9ed; font-weight: 800; letter-spacing: -.04em; }
+    .brand-title { font-size: 13px; font-weight: 800; letter-spacing: .16em; }
+    .brand-sub { margin-top: 3px; color: #8994a9; font-size: 11px; }
+    .card { overflow: hidden; border: 1px solid #283143; border-radius: 22px; background: linear-gradient(150deg,rgba(25,30,42,.96),rgba(14,17,25,.97)); box-shadow: 0 24px 90px #0009; }
+    .card-head { padding: 26px 26px 21px; border-bottom: 1px solid #242c3b; }
+    .eyebrow { color: #8ea6d5; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+    h1 { margin: 9px 0 7px; font-size: clamp(24px, 7vw, 31px); letter-spacing: -.045em; }
+    .description { max-width: 360px; margin: 0; color: #9aa5b8; font-size: 13px; line-height: 1.55; }
+    .content { padding: 24px 26px 26px; }
+    .field-label { display: block; margin: 0 0 8px; color: #aab5c8; font-size: 10px; font-weight: 800; letter-spacing: .11em; }
+    .device-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid #30394b; border-radius: 11px; background: #0d111a; }
+    .device-value { overflow: hidden; color: #c6d0e2; font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; text-overflow: ellipsis; white-space: nowrap; }
+    .device-input { width: 100%; min-width: 0; border: 0; outline: 0; color: #e8edf6; background: transparent; font: 11px ui-monospace,monospace; }
+    .key-wrap { margin-top: 23px; }
+    .key-panel { position: relative; padding: 16px; border: 1px solid #344762; border-radius: 14px; background: linear-gradient(140deg,#16243a,#111a29 65%,#102322); }
+    .key-caption { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #a9bad4; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+    .state { display: inline-flex; align-items: center; gap: 6px; color: #9ed7b7; font-size: 10px; font-weight: 700; letter-spacing: 0; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: #71c99b; box-shadow: 0 0 12px #71c99b88; }
+    .key-value { overflow-wrap: anywhere; min-height: 58px; display: flex; align-items: center; margin: 10px 0 13px; color: #f5f7fb; font: 700 clamp(16px, 4.8vw, 20px)/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .025em; }
+    button { min-height: 43px; padding: 0 15px; border: 1px solid transparent; border-radius: 10px; cursor: pointer; color: #f7f9fc; font: 800 10px/1 Inter,system-ui,sans-serif; letter-spacing: .09em; transition: transform .15s ease, filter .15s ease, background .15s ease; }
+    button:active { transform: scale(.985); }
+    button:disabled { opacity: .55; cursor: wait; }
+    .primary { width: 100%; background: #4568a7; }
+    .primary:hover { filter: brightness(1.12); }
+    .copy { width: 100%; border-color: #3b506c; background: #1b2a40; }
+    .copy:hover { background: #223753; }
+    .status { min-height: 21px; margin: 13px 2px 0; color: #a0abc0; font-size: 11px; line-height: 1.5; }
+    .status.error { color: #f0a3a3; }
+    .meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 15px; color: #77849a; font-size: 10px; }
+    .foot { margin: 15px 5px 0; color: #657187; font-size: 10px; line-height: 1.6; text-align: center; }
+    .hidden { display: none !important; }
+    @media (max-width: 420px) {
+      body { padding: 15px; }
+      .card-head { padding: 22px 20px 18px; }
+      .content { padding: 20px; }
+      .key-panel { padding: 13px; }
+      .brand { margin-left: 2px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="mark">KF</div>
+      <div><div class="brand-title">KEYLESS HUB</div><div class="brand-sub">Daily access portal</div></div>
+    </header>
+    <section class="card" aria-labelledby="heading">
+      <div class="card-head">
+        <div class="eyebrow">INSTALLATION-LINKED ACCESS</div>
+        <h1 id="heading">Your daily key.</h1>
+        <p class="description">A key is generated for this installation and expires at 00:00 UTC. Your saved key will be checked automatically by the hub.</p>
+      </div>
+      <div class="content">
+        <label class="field-label" for="deviceId">INSTALLATION ID</label>
+        <div class="device-box">
+          <input id="deviceId" class="device-input" autocomplete="off" spellcheck="false" placeholder="Open this page from the hub">
+        </div>
+        <div class="key-wrap">
+          <div class="key-panel">
+            <div class="key-caption"><span>TODAY'S ACCESS KEY</span><span class="state" id="state"><span class="dot"></span>READY</span></div>
+            <div class="key-value" id="keyValue" aria-live="polite">Waiting for installation…</div>
+            <button class="copy hidden" id="copyButton" type="button">COPY DAILY KEY</button>
+          </div>
+        </div>
+        <button class="primary" id="loadButton" type="button" style="margin-top:13px">GENERATE TODAY'S KEY</button>
+        <p class="status" id="status" role="status">The installation ID is supplied by the hub's key link.</p>
+        <div class="meta"><span id="expires">Rotates daily at 00:00 UTC</span><span>KEYFORKKEYLESS · v1</span></div>
+      </div>
+    </section>
+    <p class="foot">This portal uses a random installation ID saved by the hub. It does not read your device serial number or hardware fingerprint.</p>
+  </main>
+  <script>
+    // Replace this with the deployed Worker URL, for example https://keyforkeyless-api.YOUR-SUBDOMAIN.workers.dev
+    const API_BASE = "https://YOUR-WORKER.workers.dev";
+    const params = new URLSearchParams(location.search);
+    const deviceInput = document.getElementById("deviceId");
+    const keyValue = document.getElementById("keyValue");
+    const statusText = document.getElementById("status");
+    const loadButton = document.getElementById("loadButton");
+    const copyButton = document.getElementById("copyButton");
+    const state = document.getElementById("state");
+    const expires = document.getElementById("expires");
+    let currentKey = "";
+
+    deviceInput.value = params.get("deviceId") || "";
+    if (!deviceInput.value) {
+      statusText.textContent = "No installation ID was supplied. Open this page using the link copied by the hub.";
+    }
+
+    function setStatus(message, error = false) {
+      statusText.textContent = message;
+      statusText.classList.toggle("error", error);
+    }
+
+    function formatExpiry(epochSeconds) {
+      return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(epochSeconds * 1000));
+    }
+
+    async function generateKey() {
+      const deviceId = deviceInput.value.trim();
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(deviceId)) {
+        setStatus("The installation ID is missing or invalid. Copy the key-page link again from the hub.", true);
+        return;
+      }
+      if (API_BASE.includes("YOUR-WORKER")) {
+        setStatus("The licensing API has not been configured by the owner yet.", true);
+        return;
+      }
+      loadButton.disabled = true;
+      loadButton.textContent = "GENERATING…";
+      currentKey = "";
+      copyButton.classList.add("hidden");
+      keyValue.textContent = "Generating your key…";
+      state.innerHTML = '<span class="dot"></span>CHECKING';
+      setStatus("Requesting the key assigned to this installation…");
+      try {
+        const response = await fetch(`${API_BASE}/api/key?deviceId=${encodeURIComponent(deviceId)}`, { method: "GET", cache: "no-store", headers: { "Accept": "application/json" } });
+        const data = await response.json();
+        if (!response.ok || !data.key) throw new Error(data.error || `Server returned HTTP ${response.status}`);
+        currentKey = data.key;
+        keyValue.textContent = currentKey;
+        copyButton.classList.remove("hidden");
+        state.innerHTML = '<span class="dot"></span>ACTIVE';
+        expires.textContent = `Expires ${formatExpiry(data.expiresAt)}`;
+        setStatus("Your daily key is ready. Copy it into the Keyless Hub verification box.");
+      } catch (error) {
+        keyValue.textContent = "Key unavailable";
+        state.textContent = "ERROR";
+        setStatus(error.message || "Could not contact the licensing server.", true);
+      } finally {
+        loadButton.disabled = false;
+        loadButton.textContent = "GENERATE TODAY'S KEY";
+      }
+    }
+
+    async function copyKey() {
+      if (!currentKey) return;
+      try {
+        await navigator.clipboard.writeText(currentKey);
+        copyButton.textContent = "COPIED";
+        setStatus("Key copied. Return to the hub and paste it into the verification box.");
+        setTimeout(() => { copyButton.textContent = "COPY DAILY KEY"; }, 1400);
+      } catch {
+        setStatus("Clipboard access was blocked. Select and copy the displayed key manually.", true);
+      }
+    }
+
+    loadButton.addEventListener("click", generateKey);
+    copyButton.addEventListener("click", copyKey);
+    if (deviceInput.value) generateKey();
+  </script>
+</body>
+</html>
