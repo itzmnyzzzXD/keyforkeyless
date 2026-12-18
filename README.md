@@ -1,61 +1,94 @@
-# KeyForKeyless — Daily installation key service
+# KeyForKeyless — Lockr-protected daily key portal
 
-This repository contains the responsive GitHub Pages key portal and Cloudflare Worker licensing API. The updated Lua hub is supplied as a separate downloadable file.
+A responsive GitHub Pages portal backed by Vercel serverless functions. The backend creates a fresh RED-SQUARE B.Y.P.A.S.S link using Lockr.so as the monetization provider, then issues a daily installation key only after the visitor returns through the protected destination.
 
-## How it works
+## User flow
 
-1. The hub creates a random UUID installation ID and stores it in `GameKeylessHub_Settings.json` using the executor's file functions.
-2. **COPY KEY PAGE LINK** copies the GitHub Pages URL with that installation ID in the query string.
-3. The page calls the Worker to display that installation's daily key.
-4. The hub sends the entered key and its installation ID to `/api/verify`. The Worker validates it using a server-side HMAC secret.
-5. A successful key is cached locally. The hub revalidates it with the server on every launch, so a saved key stops working at the next UTC day boundary.
-6. The Rscripts API key is saved in the same local settings file, so it does not need to be entered each session.
+1. The hub creates a random UUID installation ID and saves it in its local settings file.
+2. The hub opens the GitHub Pages portal with that ID in the URL.
+3. The visitor presses **GENERATE KEY THROUGH LOCKR**.
+4. The Vercel backend creates a short-lived signed completion token and calls the KYS API (POST /api/v3/links) with provider = lockr.
+5. The visitor completes the Lockr task through the protected KYS link. KYS then redirects to the portal with the completion token.
+6. The portal sends that token to /api/claim. The backend verifies its signature and age, then returns that installation's daily key.
+7. The hub verifies the key using /api/verify. It can cache the key locally, but it must revalidate it with the backend on launch.
 
-The ID is a random installation identifier, **not a real hardware ID**. No serial number, MAC address, or device fingerprint is collected. A person who deliberately copies both the settings file and installation ID can clone that installation identity; client-side code cannot provide hardware attestation.
+KYS API-created links expire after 30 minutes. The portal therefore creates a new protected link for each Generate click; it does not reuse a previous KYS link.
 
-## 1. Deploy the licensing API (Cloudflare Workers)
+**Installation ID is not a hardware ID.** It is a random identifier saved by the hub. It does not read a serial number, MAC address, or hardware fingerprint. A person who copies the settings file can copy that identifier too.
 
-A static GitHub Pages site cannot safely keep a signing secret. Deploy `worker.js` as a Cloudflare Worker and keep the HMAC secret in Worker Secrets.
+## Secrets: keep them out of Git
 
-1. Install Wrangler and authenticate with Cloudflare:
-   ```sh
-   npm install -g wrangler
-   wrangler login
-   ```
-2. From this repository folder, create a strong random secret (at least 32 characters) and store it in the Worker secret store:
-   ```sh
-   openssl rand -hex 32 | wrangler secret put KEY_SECRET
-   ```
-3. Deploy:
-   ```sh
-   wrangler deploy
-   ```
-4. Copy the deployed Worker URL, for example `https://keyforkeyless-api.YOUR-SUBDOMAIN.workers.dev`.
-5. Replace `https://YOUR-WORKER.workers.dev` in `index.html` (`API_BASE`) and in the Lua script (`KEY_API_BASE`) with that URL.
-6. Keep `KEY_SECRET` private. Never put it in HTML, Lua, or a GitHub repository file.
+The repository contains .env.example with placeholders only. Copy it to .env on your own computer and enter the real values in .env:
 
-The service derives a unique 128-bit HMAC-based key from the installation UUID and UTC day number. The key changes at 00:00 UTC. The backend does not need a database because a key can be deterministically regenerated and validated from the protected secret.
+~~~sh
+cp .env.example .env
+~~~
 
-## 2. Enable GitHub Pages
+The .gitignore excludes .env and other local environment files. **Never paste a real API key into index.html, Lua, README, or .env.example.** .env.example is tracked intentionally and must contain placeholders only.
 
-1. Open **Settings → Pages** in this repository.
-2. Set **Build and deployment → Source** to **GitHub Actions**.
-3. The included workflow publishes `index.html` on every push to `main`.
-4. The page URL is `https://itzmnyzzXD.github.io/keyforkeyless/` (GitHub Pages URLs are case-insensitive for the username).
+There are three server-side secrets/configuration values:
 
-## 3. Use the updated Lua hub
+| Variable | Purpose |
+|---|---|
+| LOCKR_API_KEY | Your Lockr.so API key. Sent by the backend to KYS as monetization.provider_key. |
+| KYS_API_KEY | Your RED-SQUARE / KYS publisher API key. Sent by the backend in the c-api-key header to create protected links. |
+| KEY_SECRET | Private 32-byte-or-longer HMAC secret used to sign completion tokens and derive daily keys. |
 
-1. In the downloaded `game_keyless_hub.lua`, set `KEY_API_BASE` to your deployed Worker URL.
-2. Run the script in an executor that supports HTTP requests, `loadstring`, and the usual file functions (`readfile`, `writefile`, `isfile`).
-3. On first launch, press **COPY KEY PAGE LINK**, open the copied link in a browser, copy the displayed daily key, return to the hub, paste it, and press **VERIFY & CONTINUE**.
-4. Use **API** in the hub header to enter your Rscripts API key once. It is saved in the executor's local settings file.
+The remaining settings are public routing configuration:
 
-If the executor does not support file storage, the generated installation ID and key cache cannot persist between sessions. An executor with `request()` support is required for the POST verification request.
+| Variable | Example |
+|---|---|
+| PORTAL_URL | https://itzmnyzzzxd.github.io/keyforkeyless/ |
+| ALLOWED_ORIGIN | https://itzmnyzzzxd.github.io |
 
-## API
+Generate a strong KEY_SECRET locally:
 
-- `GET /api/health` — service status.
-- `GET /api/key?deviceId=<uuid>` — return the current key and UTC expiry for an installation ID.
-- `POST /api/verify` with `{"deviceId":"<uuid>","key":"<key>" }` — validate the current key.
+~~~sh
+openssl rand -hex 32
+~~~
 
-The Worker allows browser requests from `https://itzmnyzzzxd.github.io`. Executor HTTP requests without an Origin header are also supported.
+## Production setup (Vercel backend + GitHub Pages frontend)
+
+GitHub Pages only serves static files. It cannot keep API secrets private or execute the KYS request at the moment a visitor presses Generate. The API routes in api/ must run on a serverless backend; this repository is set up for Vercel.
+
+1. Import itzmnyzzzXD/keyforkeyless into your Vercel account and deploy it.
+2. In the Vercel project, open **Settings → Environment Variables** and add LOCKR_API_KEY, KYS_API_KEY, KEY_SECRET, PORTAL_URL, and ALLOWED_ORIGIN. Enter the real API keys only in these server-side environment-variable fields.
+3. Redeploy after adding the variables.
+4. Copy the deployed Vercel project URL. In index.html, replace the API_BASE placeholder with that URL (for example, https://your-project.vercel.app). API_BASE is a public URL, not a secret.
+5. Commit the index.html change. The included GitHub Actions workflow publishes the portal to GitHub Pages.
+6. In the Lua hub, set KEY_API_BASE to the same Vercel backend origin so its /api/verify request reaches the new backend.
+
+The Vercel runtime reads secrets from its Environment Variables settings. The GitHub Pages site and the visitor's browser never receive LOCKR_API_KEY, KYS_API_KEY, or KEY_SECRET.
+
+### Local secret file
+
+For local development, use .env (created from .env.example). Do not commit it. Vercel does not read your laptop's .env automatically; production values must be added separately in Vercel's Environment Variables settings.
+
+## API routes
+
+All routes are implemented as Vercel Node.js functions:
+
+- GET /api/health — status and whether required server settings exist (never returns secret values).
+- POST /api/create-link — accepts {"deviceId":"<uuid>"} and returns a new KYS protected link.
+- POST /api/claim — accepts {"deviceId":"<uuid>","token":"<signed-completion-token>"} and returns the daily key only when the signed token is valid and not expired.
+- POST /api/verify — accepts {"deviceId":"<uuid>","key":"<daily-key>"} and validates the current UTC-day key.
+
+The KYS request uses the supported v3 endpoint and provider value lockr. It includes the protected destination URL, the Lockr API key, and a default medium isolated-VM configuration. The actual destination also contains a short-lived signed claim token. The real API key is read from the backend environment and is never sent to the browser.
+
+## Local tests
+
+Run:
+
+~~~sh
+npm test
+~~~
+
+The test suite covers installation ID validation, UTC daily key rotation, key verification, and completion-token signature/expiry checks.
+
+## Notes
+
+- Daily keys rotate at 00:00 UTC.
+- The same installation ID receives the same key throughout one UTC day.
+- The backend is stateless for key issuance; it does not need a database.
+- KYS documents that a provider key is not validated when a link is created. A bad Lockr key can still produce a KYS link but will fail when the visitor opens it, so check the Lockr key carefully.
+- If an API key is ever exposed, rotate it in the provider dashboard and update the corresponding server-side environment variable.
