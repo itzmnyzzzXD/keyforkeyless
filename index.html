@@ -89,7 +89,7 @@
   </main>
   <script>
     // Set this to your deployed Vercel backend URL. This is public; never put API keys here.
-    const API_BASE = "https://keyforkeyless-api-robloxhacker3s-projects.vercel.app";
+    const API_BASE = ""; // Same-origin Vercel API; no external API host required.
     const params = new URLSearchParams(location.search);
     const deviceInput = document.getElementById("deviceId");
     const keyValue = document.getElementById("keyValue");
@@ -110,7 +110,7 @@
     }
 
     function apiBase() {
-      return API_BASE.replace(/\/+$/, "");
+      return (API_BASE || location.origin).replace(/\/+$/, "");
     }
 
     function configuredApi() {
