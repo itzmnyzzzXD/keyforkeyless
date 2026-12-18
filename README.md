@@ -54,9 +54,9 @@ GitHub Pages only serves static files. It cannot keep API secrets private or exe
 1. Import itzmnyzzzXD/keyforkeyless into your Vercel account and deploy it.
 2. In the Vercel project, open **Settings → Environment Variables** and add LOCKR_API_KEY, KYS_API_KEY, KEY_SECRET, PORTAL_URL, and ALLOWED_ORIGIN. Enter the real API keys only in these server-side environment-variable fields.
 3. Redeploy after adding the variables.
-4. Copy the deployed Vercel project URL. In index.html, replace the API_BASE placeholder with that URL (for example, https://your-project.vercel.app). API_BASE is a public URL, not a secret.
-5. Commit the index.html change. The included GitHub Actions workflow publishes the portal to GitHub Pages.
-6. In the Lua hub, set KEY_API_BASE to the same Vercel backend origin so its /api/verify request reaches the new backend.
+4. The portal's API_BASE is already configured to the Vercel project URL: https://keyforkeyless-api-robloxhacker3s-projects.vercel.app. If Vercel assigns a different production alias, update API_BASE in index.html to that public URL.
+5. The included GitHub Actions workflow publishes the portal to GitHub Pages after the test job passes.
+6. In the Lua hub, set KEY_API_BASE to https://keyforkeyless-api-robloxhacker3s-projects.vercel.app so its /api/verify request reaches the new backend.
 
 The Vercel runtime reads secrets from its Environment Variables settings. The GitHub Pages site and the visitor's browser never receive LOCKR_API_KEY, KYS_API_KEY, or KEY_SECRET.
 
