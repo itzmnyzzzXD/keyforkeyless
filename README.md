@@ -1,6 +1,6 @@
 # KeyForKeyless — Lockr-protected daily key portal
 
-A responsive GitHub Pages portal backed by Vercel serverless functions. The backend creates a fresh RED-SQUARE B.Y.P.A.S.S link using Lockr.so as the monetization provider, then issues a daily installation key only after the visitor returns through the protected destination.
+A responsive Vercel-hosted portal backed by Vercel serverless functions. The backend creates a fresh RED-SQUARE B.Y.P.A.S.S link using Lockr.so as the monetization provider, then issues a daily installation key only after the visitor returns through the protected destination.
 
 ## User flow
 
@@ -47,18 +47,17 @@ Generate a strong KEY_SECRET locally:
 openssl rand -hex 32
 ~~~
 
-## Production setup (Vercel backend + GitHub Pages frontend)
+## Production setup (Vercel-hosted website and backend)
 
-GitHub Pages only serves static files. It cannot keep API secrets private or execute the KYS request at the moment a visitor presses Generate. The API routes in api/ must run on a serverless backend; this repository is set up for Vercel.
+The site and its API routes are hosted together on Vercel. The browser calls the same-origin /api routes, while private provider credentials remain in Vercel Environment Variables.
 
-1. Import itzmnyzzzXD/keyforkeyless into your Vercel account and deploy it.
-2. In the Vercel project, open **Settings → Environment Variables** and add LOCKR_API_KEY, KYS_API_KEY, KEY_SECRET, PORTAL_URL, and ALLOWED_ORIGIN. Enter the real API keys only in these server-side environment-variable fields.
-3. Redeploy after adding the variables.
-4. The portal's API_BASE is already configured to the Vercel project URL: https://keyforkeyless-api-robloxhacker3s-projects.vercel.app. If Vercel assigns a different production alias, update API_BASE in index.html to that public URL.
-5. The included GitHub Actions workflow publishes the portal to GitHub Pages after the test job passes.
-6. In the Lua hub, set KEY_API_BASE to https://keyforkeyless-api-robloxhacker3s-projects.vercel.app so its /api/verify request reaches the new backend.
+1. The repository is already linked to the Vercel project **keyforkeyless-api**. The website is served at https://keyforkeyless-api.vercel.app/ and the API routes run on the same origin.
+2. In the Vercel project, open **Settings → Environment Variables** and add LOCKR_API_KEY, KYS_API_KEY, and KEY_SECRET. The public PORTAL_URL and ALLOWED_ORIGIN settings are already configured for the Vercel domain.
+3. Redeploy the project after adding the three private values so the functions receive them.
+4. No API_BASE edit is needed: index.html uses the current site origin for its /api calls.
+5. In the Lua hub, set KEY_API_BASE to https://keyforkeyless-api.vercel.app so its /api/verify request reaches the backend.
 
-The Vercel runtime reads secrets from its Environment Variables settings. The GitHub Pages site and the visitor's browser never receive LOCKR_API_KEY, KYS_API_KEY, or KEY_SECRET.
+The Vercel runtime reads secrets from its Environment Variables settings. The visitor's browser never receives LOCKR_API_KEY, KYS_API_KEY, or KEY_SECRET.
 
 ### Local secret file
 
