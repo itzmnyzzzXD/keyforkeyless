@@ -1,0 +1,11 @@
+# Private environment variables — never commit these
+.env
+.env.*
+!.env.example
+
+# Local tooling and generated files
+node_modules/
+.vercel/
+.DS_Store
+*.log
+coverage/
