@@ -3,4 +3,4 @@ main = "worker.js"
 compatibility_date = "2026-12-18"
 
 [vars]
-ALLOWED_ORIGIN = "https://itzmnyzzxd.github.io"
+ALLOWED_ORIGIN = "https://itzmnyzzzxd.github.io"
