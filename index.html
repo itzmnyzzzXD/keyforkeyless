@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090b10">
-  <meta name="description" content="Get your daily Keyless Hub access key.">
+  <meta name="description" content="Get your Lockr-protected daily Keyless Hub access key.">
   <title>Keyless Hub — Daily Key</title>
   <style>
     :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -27,7 +27,6 @@
     .content { padding: 24px 26px 26px; }
     .field-label { display: block; margin: 0 0 8px; color: #aab5c8; font-size: 10px; font-weight: 800; letter-spacing: .11em; }
     .device-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid #30394b; border-radius: 11px; background: #0d111a; }
-    .device-value { overflow: hidden; color: #c6d0e2; font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; text-overflow: ellipsis; white-space: nowrap; }
     .device-input { width: 100%; min-width: 0; border: 0; outline: 0; color: #e8edf6; background: transparent; font: 11px ui-monospace,monospace; }
     .key-wrap { margin-top: 23px; }
     .key-panel { position: relative; padding: 16px; border: 1px solid #344762; border-radius: 14px; background: linear-gradient(140deg,#16243a,#111a29 65%,#102322); }
@@ -67,30 +66,30 @@
       <div class="card-head">
         <div class="eyebrow">INSTALLATION-LINKED ACCESS</div>
         <h1 id="heading">Your daily key.</h1>
-        <p class="description">A key is generated for this installation and expires at 00:00 UTC. Your saved key will be checked automatically by the hub.</p>
+        <p class="description">Complete the Lockr task through the protected link. Your installation key is released after KYS confirms the task and expires at 00:00 UTC.</p>
       </div>
       <div class="content">
         <label class="field-label" for="deviceId">INSTALLATION ID</label>
         <div class="device-box">
-          <input id="deviceId" class="device-input" autocomplete="off" spellcheck="false" placeholder="Open this page from the hub">
+          <input id="deviceId" class="device-input" autocomplete="off" spellcheck="false" placeholder="Open this page from the hub" readonly>
         </div>
         <div class="key-wrap">
           <div class="key-panel">
-            <div class="key-caption"><span>TODAY'S ACCESS KEY</span><span class="state" id="state"><span class="dot"></span>READY</span></div>
-            <div class="key-value" id="keyValue" aria-live="polite">Waiting for installation…</div>
+            <div class="key-caption"><span>TODAY'S ACCESS KEY</span><span class="state" id="state"><span class="dot"></span>LOCKED</span></div>
+            <div class="key-value" id="keyValue" aria-live="polite">Complete the Lockr task first.</div>
             <button class="copy hidden" id="copyButton" type="button">COPY DAILY KEY</button>
           </div>
         </div>
-        <button class="primary" id="loadButton" type="button" style="margin-top:13px">GENERATE TODAY'S KEY</button>
-        <p class="status" id="status" role="status">The installation ID is supplied by the hub's key link.</p>
-        <div class="meta"><span id="expires">Rotates daily at 00:00 UTC</span><span>KEYFORKKEYLESS · v1</span></div>
+        <button class="primary" id="loadButton" type="button" style="margin-top:13px">GENERATE KEY THROUGH LOCKR</button>
+        <p class="status" id="status" role="status">Press Generate to create a fresh protected link for this installation.</p>
+        <div class="meta"><span id="expires">Rotates daily at 00:00 UTC</span><span>KEYFORKKEYLESS · v2</span></div>
       </div>
     </section>
-    <p class="foot">This portal uses a random installation ID saved by the hub. It does not read your device serial number or hardware fingerprint.</p>
+    <p class="foot">The hub supplies a random installation ID. It is not a hardware serial number or a verified hardware fingerprint.</p>
   </main>
   <script>
-    // Replace this with the deployed Worker URL, for example https://keyforkeyless-api.YOUR-SUBDOMAIN.workers.dev
-    const API_BASE = "https://YOUR-WORKER.workers.dev";
+    // Set this to your deployed Vercel backend URL. This is public; never put API keys here.
+    const API_BASE = "https://YOUR-VERCEL-PROJECT.vercel.app";
     const params = new URLSearchParams(location.search);
     const deviceInput = document.getElementById("deviceId");
     const keyValue = document.getElementById("keyValue");
@@ -99,56 +98,120 @@
     const copyButton = document.getElementById("copyButton");
     const state = document.getElementById("state");
     const expires = document.getElementById("expires");
+    const deviceId = (params.get("deviceId") || "").trim().toLowerCase();
+    const claimToken = params.get("claimToken") || "";
     let currentKey = "";
 
-    deviceInput.value = params.get("deviceId") || "";
-    if (!deviceInput.value) {
-      statusText.textContent = "No installation ID was supplied. Open this page using the link copied by the hub.";
-    }
+    deviceInput.value = deviceId;
 
     function setStatus(message, error = false) {
       statusText.textContent = message;
       statusText.classList.toggle("error", error);
     }
 
+    function apiBase() {
+      return API_BASE.replace(/\/+$/, "");
+    }
+
+    function configuredApi() {
+      return API_BASE.indexOf("YOUR-VERCEL-PROJECT") === -1;
+    }
+
+    function validDeviceId(value) {
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+    }
+
     function formatExpiry(epochSeconds) {
       return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(epochSeconds * 1000));
     }
 
+    function showKey(data) {
+      currentKey = data.key;
+      keyValue.textContent = currentKey;
+      copyButton.classList.remove("hidden");
+      state.innerHTML = '<span class="dot"></span>ACTIVE';
+      expires.textContent = "Expires " + formatExpiry(data.expiresAt);
+      loadButton.textContent = "GENERATE A NEW LINK";
+      setStatus("Your daily key is ready. Copy it into the Keyless Hub verification box.");
+    }
+
     async function generateKey() {
-      const deviceId = deviceInput.value.trim();
-      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(deviceId)) {
-        setStatus("The installation ID is missing or invalid. Copy the key-page link again from the hub.", true);
+      if (!validDeviceId(deviceId)) {
+        setStatus("The installation ID is missing or invalid. Open this page using the key link from the hub.", true);
         return;
       }
-      if (API_BASE.includes("YOUR-WORKER")) {
-        setStatus("The licensing API has not been configured by the owner yet.", true);
+      if (!configuredApi()) {
+        setStatus("The backend URL is not configured yet. Set API_BASE to your deployed Vercel URL.", true);
         return;
       }
+
       loadButton.disabled = true;
-      loadButton.textContent = "GENERATING…";
-      currentKey = "";
+      loadButton.textContent = "CREATING PROTECTED LINK…";
       copyButton.classList.add("hidden");
-      keyValue.textContent = "Generating your key…";
-      state.innerHTML = '<span class="dot"></span>CHECKING';
-      setStatus("Requesting the key assigned to this installation…");
+      keyValue.textContent = "Opening the Lockr task…";
+      state.textContent = "LOADING";
+      setStatus("Creating a new protected Lockr link for this installation…");
+
       try {
-        const response = await fetch(`${API_BASE}/api/key?deviceId=${encodeURIComponent(deviceId)}`, { method: "GET", cache: "no-store", headers: { "Accept": "application/json" } });
+        const response = await fetch(apiBase() + "/api/create-link", {
+          method: "POST",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ deviceId: deviceId })
+        });
         const data = await response.json();
-        if (!response.ok || !data.key) throw new Error(data.error || `Server returned HTTP ${response.status}`);
-        currentKey = data.key;
-        keyValue.textContent = currentKey;
-        copyButton.classList.remove("hidden");
-        state.innerHTML = '<span class="dot"></span>ACTIVE';
-        expires.textContent = `Expires ${formatExpiry(data.expiresAt)}`;
-        setStatus("Your daily key is ready. Copy it into the Keyless Hub verification box.");
+        if (!response.ok || !data.link) {
+          throw new Error(data.error || data.details || "The protected link could not be created.");
+        }
+        window.location.assign(data.link);
       } catch (error) {
-        keyValue.textContent = "Key unavailable";
+        keyValue.textContent = "Key not generated";
         state.textContent = "ERROR";
         setStatus(error.message || "Could not contact the licensing server.", true);
+        loadButton.disabled = false;
+        loadButton.textContent = "TRY AGAIN";
+      }
+    }
+
+    async function claimKey() {
+      if (!validDeviceId(deviceId) || !claimToken) {
+        setStatus("The completion information is missing. Generate a new protected link.", true);
+        return;
+      }
+      if (!configuredApi()) {
+        setStatus("The backend URL is not configured yet. Set API_BASE to your deployed Vercel URL.", true);
+        return;
+      }
+
+      const cleanUrl = new URL(location.href);
+      cleanUrl.searchParams.delete("claimToken");
+      history.replaceState(null, "", cleanUrl.pathname + cleanUrl.search);
+
+      loadButton.disabled = true;
+      loadButton.textContent = "VERIFYING COMPLETION…";
+      state.textContent = "VERIFYING";
+      keyValue.textContent = "Checking the completed task…";
+      setStatus("Verifying the KYS completion token with the licensing server…");
+
+      try {
+        const response = await fetch(apiBase() + "/api/claim", {
+          method: "POST",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ deviceId: deviceId, token: claimToken })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.key) {
+          throw new Error(data.error || "Task completion could not be verified.");
+        }
+        showKey(data);
+      } catch (error) {
+        keyValue.textContent = "Completion not verified";
+        state.textContent = "LOCKED";
+        setStatus(error.message || "Could not verify the completed task.", true);
+        loadButton.textContent = "GENERATE A NEW LINK";
       } finally {
         loadButton.disabled = false;
-        loadButton.textContent = "GENERATE TODAY'S KEY";
       }
     }
 
@@ -164,9 +227,17 @@
       }
     }
 
+    if (!deviceId) {
+      setStatus("No installation ID was supplied. Open this page using the key link copied from the hub.", true);
+      loadButton.disabled = true;
+    } else if (claimToken) {
+      claimKey();
+    } else {
+      setStatus("Press Generate to create a fresh protected Lockr link for this installation.");
+    }
+
     loadButton.addEventListener("click", generateKey);
     copyButton.addEventListener("click", copyKey);
-    if (deviceInput.value) generateKey();
   </script>
 </body>
 </html>
