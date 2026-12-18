@@ -1,6 +1,6 @@
 # KeyForKeyless — Daily installation key service
 
-This repository contains a responsive GitHub Pages key portal, a Cloudflare Worker licensing API, and the integrated Roblox-executor Lua hub.
+This repository contains the responsive GitHub Pages key portal and Cloudflare Worker licensing API. The updated Lua hub is supplied as a separate downloadable file.
 
 ## How it works
 
@@ -31,7 +31,7 @@ A static GitHub Pages site cannot safely keep a signing secret. Deploy `worker.j
    wrangler deploy
    ```
 4. Copy the deployed Worker URL, for example `https://keyforkeyless-api.YOUR-SUBDOMAIN.workers.dev`.
-5. Replace `https://YOUR-WORKER.workers.dev` in both `index.html` (`API_BASE`) and `game_keyless_hub.lua` (`KEY_API_BASE`) with that URL, then commit the changes.
+5. Replace `https://YOUR-WORKER.workers.dev` in `index.html` (`API_BASE`) and in the Lua script (`KEY_API_BASE`) with that URL.
 6. Keep `KEY_SECRET` private. Never put it in HTML, Lua, or a GitHub repository file.
 
 The service derives a unique 128-bit HMAC-based key from the installation UUID and UTC day number. The key changes at 00:00 UTC. The backend does not need a database because a key can be deterministically regenerated and validated from the protected secret.
@@ -41,11 +41,11 @@ The service derives a unique 128-bit HMAC-based key from the installation UUID a
 1. Open **Settings → Pages** in this repository.
 2. Set **Build and deployment → Source** to **GitHub Actions**.
 3. The included workflow publishes `index.html` on every push to `main`.
-4. The page URL is `https://itzmnyzzxd.github.io/keyforkeyless/`.
+4. The page URL is `https://itzmnyzzXD.github.io/keyforkeyless/` (GitHub Pages URLs are case-insensitive for the username).
 
 ## 3. Use the updated Lua hub
 
-1. Set `KEY_API_BASE` in `game_keyless_hub.lua` to your deployed Worker URL.
+1. In the downloaded `game_keyless_hub.lua`, set `KEY_API_BASE` to your deployed Worker URL.
 2. Run the script in an executor that supports HTTP requests, `loadstring`, and the usual file functions (`readfile`, `writefile`, `isfile`).
 3. On first launch, press **COPY KEY PAGE LINK**, open the copied link in a browser, copy the displayed daily key, return to the hub, paste it, and press **VERIFY & CONTINUE**.
 4. Use **API** in the hub header to enter your Rscripts API key once. It is saved in the executor's local settings file.
@@ -56,6 +56,6 @@ If the executor does not support file storage, the generated installation ID and
 
 - `GET /api/health` — service status.
 - `GET /api/key?deviceId=<uuid>` — return the current key and UTC expiry for an installation ID.
-- `POST /api/verify` with `{"deviceId":"<uuid>","key":"<key>"}` — validate the current key.
+- `POST /api/verify` with `{"deviceId":"<uuid>","key":"<key>" }` — validate the current key.
 
 The Worker allows browser requests from `https://itzmnyzzxd.github.io`. Executor HTTP requests without an Origin header are also supported.
