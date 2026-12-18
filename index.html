@@ -98,7 +98,29 @@
     const copyButton = document.getElementById("copyButton");
     const state = document.getElementById("state");
     const expires = document.getElementById("expires");
-    const deviceId = (params.get("deviceId") || "").trim().toLowerCase();
+    function createInstallationId() {
+      if (crypto.randomUUID) return crypto.randomUUID().toLowerCase();
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = [...bytes].map(value => value.toString(16).padStart(2, "0")).join("");
+      return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+    }
+
+    const suppliedDeviceId = (params.get("deviceId") || "").trim().toLowerCase();
+    let deviceId = suppliedDeviceId;
+    if (!deviceId) {
+      try {
+        deviceId = (localStorage.getItem("keyforKeyless.installationId") || "").trim().toLowerCase();
+        if (!validDeviceId(deviceId)) {
+          deviceId = createInstallationId();
+          localStorage.setItem("keyforKeyless.installationId", deviceId);
+        }
+      } catch {
+        deviceId = createInstallationId();
+      }
+    }
     const claimToken = params.get("claimToken") || "";
     let currentKey = "";
 
@@ -227,8 +249,8 @@
       }
     }
 
-    if (!deviceId) {
-      setStatus("No installation ID was supplied. Open this page using the key link copied from the hub.", true);
+    if (!validDeviceId(deviceId)) {
+      setStatus("A valid installation ID could not be created. Refresh the page and try again.", true);
       loadButton.disabled = true;
     } else if (claimToken) {
       claimKey();
